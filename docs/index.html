@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Urban Planning New Papers</title>
+  <style>
+    :root {
+      --bg: #F5F6F7;
+      --card: #FFFFFF;
+      --text: #111111;
+      --text-muted: #4B525A;
+      --accent: #CEFF66;
+      --accent-border: #A8DE38;
+      --border: #E2E5E9;
+      --border-strong: #CFD4DC;
+      --sidebar-w: 268px;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(17, 17, 17, 0.04);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Segoe UI", sans-serif;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Left Fixed Sidebar */
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: var(--sidebar-w);
+      background: var(--card);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 20px 16px;
+      overflow-y: auto;
+      z-index: 20;
+    }
+
+    .brand {
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .brand-sub {
+      margin: 6px 0 0;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .search-box {
+      position: relative;
+      margin-bottom: 18px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 9px 32px 9px 11px;
+      font-size: 13px;
+      color: var(--text);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      outline: none;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .search-input:focus {
+      background: var(--card);
+      border-color: var(--text);
+    }
+
+    .search-kbd {
+      position: absolute;
+      right: 9px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 11px;
+      color: var(--text-muted);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1px 5px;
+      pointer-events: none;
+    }
+
+    .search-hint {
+      margin-top: 6px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .sidebar-section-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin: 0 0 8px 2px;
+    }
+
+    .week-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .week-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      transition: background-color 0.12s ease, color 0.12s ease;
+    }
+
+    .week-btn:hover {
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .week-btn.active {
+      background: var(--accent);
+      border-color: var(--accent-border);
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .week-count {
+      font-size: 12px;
+      opacity: 0.85;
+    }
+
+    /* Main Right Area */
+    .main {
+      margin-left: var(--sidebar-w);
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .controls-bar {
+      position: sticky;
+      top: 0;
+      z-index: 15;
+      background: rgba(245, 246, 247, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .controls-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .track-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .track-tab {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .track-tab:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .track-tab.active {
+      background: var(--text);
+      border-color: var(--text);
+      color: #FFFFFF;
+    }
+
+    .track-tab.active[data-track="Nature·Science"] {
+      background: var(--accent);
+      border-color: var(--accent-border);
+      color: var(--text);
+    }
+
+    .controls-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .toggle-hide-abs {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .layout-switch {
+      display: inline-flex;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+    }
+
+    .layout-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .layout-btn.active {
+      background: var(--text);
+      color: #FFFFFF;
+    }
+
+    .journal-chips {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .journal-chip {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text-muted);
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .journal-chip.active {
+      background: var(--accent);
+      border-color: var(--accent-border);
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    /* Feed */
+    .feed-wrap {
+      padding: 22px 28px 48px;
+      max-width: 1280px;
+      width: 100%;
+    }
+
+    .feed-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .cards-grid.two-col {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 0.15s ease;
+    }
+
+    .card:hover {
+      border-color: var(--border-strong);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-badges {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .track-badge {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .track-badge.ns {
+      background: var(--accent);
+      border-color: var(--accent-border);
+    }
+
+    .journal-name {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .pub-date {
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .bookmark-btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text-muted);
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .bookmark-btn:hover {
+      border-color: var(--text);
+      color: var(--text);
+    }
+
+    .bookmark-btn.saved {
+      background: var(--accent);
+      border-color: var(--accent-border);
+      color: var(--text);
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 16.5px;
+      font-weight: 700;
+      line-height: 1.4;
+      letter-spacing: -0.01em;
+    }
+
+    .card-title a {
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .card-title a:hover {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .card-authors {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .card-summary {
+      margin: 2px 0 0;
+      font-size: 14px;
+      color: var(--text);
+      line-height: 1.65;
+    }
+
+    .no-abstract-box {
+      margin-top: 2px;
+      padding: 9px 12px;
+      background: var(--bg);
+      border: 1px dashed var(--border-strong);
+      border-radius: 8px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    mark {
+      background: var(--accent);
+      color: var(--text);
+      padding: 0 2px;
+      border-radius: 3px;
+    }
+
+    .empty-state {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 48px 24px;
+      text-align: center;
+      color: var(--text-muted);
+    }
+
+    .empty-state h3 {
+      margin: 0 0 8px;
+      font-size: 16px;
+      color: var(--text);
+    }
+
+    .empty-state p {
+      margin: 0;
+      font-size: 13.5px;
+    }
+
+    @media (max-width: 960px) {
+      .sidebar {
+        position: static;
+        width: 100%;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+      .app-shell {
+        flex-direction: column;
+      }
+      .main {
+        margin-left: 0;
+      }
+      .cards-grid.two-col {
+        grid-template-columns: 1fr;
+      }
+      .controls-bar,
+      .feed-wrap {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <h1 class="brand-title">Urban Planning New Papers</h1>
+        <p class="brand-sub">주간 도시계획·GeoAI·재난관리 논문 브리핑</p>
+      </div>
+
+      <div class="search-box">
+        <input
+          id="searchInput"
+          class="search-input"
+          type="search"
+          placeholder="전체 주차 논문 검색..."
+          aria-label="전체 주차 논문 검색"
+        />
+        <span class="search-kbd">/</span>
+        <div id="searchHint" class="search-hint">검색 시 전체 누적 주차를 통합 조회합니다.</div>
+      </div>
+
+      <h2 class="sidebar-section-title">수집 주차</h2>
+      <div id="weekList" class="week-list"></div>
+    </aside>
+
+    <main class="main">
+      <header class="controls-bar">
+        <div class="controls-top">
+          <div id="trackTabs" class="track-tabs"></div>
+          <div class="controls-right">
+            <label class="toggle-hide-abs">
+              <input id="hideNoAbstract" type="checkbox" />
+              <span>초록 미제공 숨기기</span>
+            </label>
+            <div class="layout-switch" role="group" aria-label="열 전환">
+              <button id="btnOneCol" class="layout-btn active" type="button">1열(정독)</button>
+              <button id="btnTwoCol" class="layout-btn" type="button">2열(스캔)</button>
+            </div>
+          </div>
+        </div>
+        <div id="journalChips" class="journal-chips" hidden></div>
+      </header>
+
+      <section class="feed-wrap">
+        <div id="feedMeta" class="feed-meta"></div>
+        <div id="cardsGrid" class="cards-grid"></div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const STORAGE_BOOKMARKS = "upnp_bookmarks";
+    const STORAGE_LAYOUT = "upnp_layout";
+    const TRACKS = ["전체", "Nature·Science", "도시계획", "GeoAI", "재난·홍수", "북마크"];
+
+    const state = {
+      papers: [],
+      selectedWeek: null,
+      selectedTrack: "전체",
+      selectedJournal: "전체",
+      searchQuery: "",
+      hideNoAbstract: false,
+      layout: localStorage.getItem(STORAGE_LAYOUT) === "2" ? "2" : "1",
+      bookmarks: new Set(JSON.parse(localStorage.getItem(STORAGE_BOOKMARKS) || "[]")),
+    };
+
+    const elSearch = document.getElementById("searchInput");
+    const elWeekList = document.getElementById("weekList");
+    const elTrackTabs = document.getElementById("trackTabs");
+    const elJournalChips = document.getElementById("journalChips");
+    const elHideNoAbs = document.getElementById("hideNoAbstract");
+    const elBtnOneCol = document.getElementById("btnOneCol");
+    const elBtnTwoCol = document.getElementById("btnTwoCol");
+    const elFeedMeta = document.getElementById("feedMeta");
+    const elCardsGrid = document.getElementById("cardsGrid");
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function escapeRegExp(str) {
+      return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+
+    function highlightText(text, query) {
+      const safe = escapeHtml(text);
+      const q = query.trim();
+      if (!q) return safe;
+      const re = new RegExp(`(${escapeRegExp(escapeHtml(q))})`, "gi");
+      return safe.replace(re, "<mark>$1</mark>");
+    }
+
+    function saveBookmarks() {
+      localStorage.setItem(STORAGE_BOOKMARKS, JSON.stringify([...state.bookmarks]));
+    }
+
+    function updateLayoutUI() {
+      const isTwo = state.layout === "2";
+      elCardsGrid.classList.toggle("two-col", isTwo);
+      elBtnOneCol.classList.toggle("active", !isTwo);
+      elBtnTwoCol.classList.toggle("active", isTwo);
+    }
+
+    function getWeekCounts() {
+      const counts = new Map();
+      for (const p of state.papers) {
+        const w = p.week || "미분류";
+        counts.set(w, (counts.get(w) || 0) + 1);
+      }
+      return [...counts.entries()].sort((a, b) => b[0].localeCompare(a[0]));
+    }
+
+    function renderWeeks() {
+      const weeks = getWeekCounts();
+      if (weeks.length === 0) {
+        elWeekList.innerHTML = '<div style="font-size:12.5px;color:var(--text-muted);padding:4px 2px;">수집된 주차가 없습니다.</div>';
+        return;
+      }
+      if (!state.selectedWeek || !weeks.some(([w]) => w === state.selectedWeek)) {
+        state.selectedWeek = weeks[0][0];
+      }
+
+      elWeekList.innerHTML = weeks
+        .map(([week, count]) => {
+          const active = !state.searchQuery.trim() && state.selectedWeek === week ? "active" : "";
+          return `
+            <button type="button" class="week-btn ${active}" data-week="${escapeHtml(week)}">
+              <span>${escapeHtml(week)}</span>
+              <span class="week-count">${count}편</span>
+            </button>
+          `;
+        })
+        .join("");
+
+      elWeekList.querySelectorAll(".week-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.selectedWeek = btn.dataset.week;
+          if (state.searchQuery.trim()) {
+            state.searchQuery = "";
+            elSearch.value = "";
+          }
+          render();
+        });
+      });
+    }
+
+    function renderTrackTabs() {
+      elTrackTabs.innerHTML = TRACKS.map((track) => {
+        const active = state.selectedTrack === track ? "active" : "";
+        const label = track === "북마크" ? `북마크 (${state.bookmarks.size})` : track;
+        return `<button type="button" class="track-tab ${active}" data-track="${escapeHtml(track)}">${escapeHtml(label)}</button>`;
+      }).join("");
+
+      elTrackTabs.querySelectorAll(".track-tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.selectedTrack = btn.dataset.track;
+          state.selectedJournal = "전체";
+          render();
+        });
+      });
+    }
+
+    function renderJournalChips(baseItems) {
+      const isSpecificTrack = !["전체", "북마크"].includes(state.selectedTrack);
+      if (!isSpecificTrack) {
+        elJournalChips.hidden = true;
+        elJournalChips.innerHTML = "";
+        return;
+      }
+
+      const journals = [...new Set(baseItems.map((p) => p.journal).filter(Boolean))].sort();
+      if (journals.length === 0) {
+        elJournalChips.hidden = true;
+        elJournalChips.innerHTML = "";
+        return;
+      }
+
+      elJournalChips.hidden = false;
+      const allJournals = ["전체", ...journals];
+      elJournalChips.innerHTML = allJournals
+        .map((j) => {
+          const active = state.selectedJournal === j ? "active" : "";
+          return `<button type="button" class="journal-chip ${active}" data-journal="${escapeHtml(j)}">${escapeHtml(j)}</button>`;
+        })
+        .join("");
+
+      elJournalChips.querySelectorAll(".journal-chip").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.selectedJournal = btn.dataset.journal;
+          render();
+        });
+      });
+    }
+
+    function getFilteredPapers() {
+      const q = state.searchQuery.trim().toLowerCase();
+
+      // 1. Scope: global search across all weeks, or selected week (bookmarks also span all weeks)
+      let items = state.papers.filter((p) => {
+        if (q) return true;
+        if (state.selectedTrack === "북마크") return state.bookmarks.has(p.id);
+        return !state.selectedWeek || p.week === state.selectedWeek;
+      });
+
+      // 2. Search query filter
+      if (q) {
+        items = items.filter((p) => {
+          const hay = `${p.title || ""} ${p.summary || ""} ${p.journal || ""} ${p.authors || ""}`.toLowerCase();
+          return hay.includes(q);
+        });
+      }
+
+      // 3. Track filter
+      if (state.selectedTrack === "북마크") {
+        items = items.filter((p) => state.bookmarks.has(p.id));
+      } else if (state.selectedTrack !== "전체") {
+        items = items.filter((p) => p.track === state.selectedTrack);
+      }
+
+      // Render journal chips based on track-filtered items before journal chip filter
+      renderJournalChips(items);
+
+      // 4. Journal filter
+      if (state.selectedJournal !== "전체") {
+        items = items.filter((p) => p.journal === state.selectedJournal);
+      }
+
+      // 5. Hide no-abstract filter
+      if (state.hideNoAbstract) {
+        items = items.filter((p) => p.hasAbstract !== false);
+      }
+
+      return items;
+    }
+
+    function renderCards(items) {
+      const q = state.searchQuery.trim();
+      const scopeLabel = q
+        ? `전체 주차 검색 "${q}"`
+        : state.selectedTrack === "북마크"
+        ? "저장된 북마크"
+        : state.selectedWeek
+        ? `${state.selectedWeek} 주차`
+        : "전체";
+
+      elFeedMeta.innerHTML = `<span><strong>${escapeHtml(scopeLabel)}</strong> · ${items.length}편</span>`;
+
+      if (state.papers.length === 0) {
+        elCardsGrid.innerHTML = `
+          <div class="empty-state">
+            <h3>아직 수집된 논문이 없습니다</h3>
+            <p><code>python scripts/run.py</code>를 실행해 최신 논문을 수집하면 이곳에 표시됩니다.</p>
+          </div>
+        `;
+        return;
+      }
+
+      if (items.length === 0) {
+        elCardsGrid.innerHTML = `
+          <div class="empty-state">
+            <h3>조건에 맞는 논문이 없습니다</h3>
+            <p>검색어나 트랙, 초록 필터 조건을 변경해 보세요.</p>
+          </div>
+        `;
+        return;
+      }
+
+      elCardsGrid.innerHTML = items
+        .map((p) => {
+          const isNS = p.track === "Nature·Science";
+          const isSaved = state.bookmarks.has(p.id);
+          const summaryHtml = p.hasAbstract
+            ? `<p class="card-summary">${highlightText(p.summary || "", q)}</p>`
+            : `<div class="no-abstract-box">원문 RSS에서 초록을 제공하지 않아 요약을 생성하지 않았습니다. 제목 링크에서 원문을 확인하세요.</div>`;
+
+          return `
+            <article class="card">
+              <div class="card-top">
+                <div class="card-badges">
+                  <span class="track-badge ${isNS ? "ns" : ""}">${escapeHtml(p.track)}</span>
+                  <span class="journal-name">${highlightText(p.journal, q)}</span>
+                  <span class="pub-date">${escapeHtml(p.date || p.week || "")}</span>
+                </div>
+                <button type="button" class="bookmark-btn ${isSaved ? "saved" : ""}" data-id="${escapeHtml(p.id)}">
+                  ${isSaved ? "★ 북마크됨" : "☆ 북마크"}
+                </button>
+              </div>
+              <h3 class="card-title">
+                <a href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer">
+                  ${highlightText(p.title, q)}
+                </a>
+              </h3>
+              <div class="card-authors">${highlightText(p.authors || "", q)}</div>
+              ${summaryHtml}
+            </article>
+          `;
+        })
+        .join("");
+
+      elCardsGrid.querySelectorAll(".bookmark-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.dataset.id;
+          if (state.bookmarks.has(id)) {
+            state.bookmarks.delete(id);
+          } else {
+            state.bookmarks.add(id);
+          }
+          saveBookmarks();
+          render();
+        });
+      });
+    }
+
+    function render() {
+      updateLayoutUI();
+      renderWeeks();
+      renderTrackTabs();
+      const filtered = getFilteredPapers();
+      renderCards(filtered);
+    }
+
+    elSearch.addEventListener("input", (e) => {
+      state.searchQuery = e.target.value;
+      render();
+    });
+
+    elHideNoAbs.addEventListener("change", (e) => {
+      state.hideNoAbstract = e.target.checked;
+      render();
+    });
+
+    elBtnOneCol.addEventListener("click", () => {
+      state.layout = "1";
+      localStorage.setItem(STORAGE_LAYOUT, "1");
+      render();
+    });
+
+    elBtnTwoCol.addEventListener("click", () => {
+      state.layout = "2";
+      localStorage.setItem(STORAGE_LAYOUT, "2");
+      render();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "/" && document.activeElement !== elSearch && !["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) {
+        e.preventDefault();
+        elSearch.focus();
+      }
+    });
+
+    async function init() {
+      try {
+        const res = await fetch("./data.json", { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        state.papers = Array.isArray(data) ? data : [];
+      } catch (err) {
+        console.error("Failed to load data.json:", err);
+        state.papers = [];
+      }
+      render();
+    }
+
+    init();
+  </script>
+</body>
+</html>
